@@ -1,33 +1,30 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
+import { normalizeConfig, DEFAULT_CONFIG, PUBLIC_API_KEY, apiKeyOf } from '../src/config.js';
 
 test('normalizeConfig returns the defaults when called with no argument', () => {
   assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
 });
 
-test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
+test('normalizeConfig keeps the known stations only, uppercased and deduplicated', () => {
+  assert.deepEqual(normalizeConfig({ stations: ['embr', 'EMBR', 'XXXX', '12TH'] }).stations, [
+    'EMBR',
+    '12TH',
+  ]);
+  assert.deepEqual(normalizeConfig({ stations: 'mont, powl' }).stations, ['MONT', 'POWL']);
+  assert.deepEqual(normalizeConfig({ stations: [] }).stations, []);
 });
 
-test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
+test('normalizeConfig coerces and bounds the numeric fields', () => {
+  const config = normalizeConfig({ alert_minutes: '8', poll_frequency: '600' });
+  assert.equal(config.alert_minutes, 8);
   assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
+  assert.equal(normalizeConfig({ poll_frequency: 5 }).poll_frequency, 60, 'one minute minimum');
+  assert.equal(normalizeConfig({ alert_minutes: 'abc' }).alert_minutes, 5);
 });
 
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
-  assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
-});
-
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('the public BART key is used until the user enters one', () => {
+  assert.equal(apiKeyOf(normalizeConfig()), PUBLIC_API_KEY);
+  assert.equal(apiKeyOf(normalizeConfig({ api_key: '  ' })), PUBLIC_API_KEY);
+  assert.equal(apiKeyOf(normalizeConfig({ api_key: ' MINE ' })), 'MINE');
 });

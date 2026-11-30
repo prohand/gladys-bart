@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="534" viewBox="0 0 800 534">
+  <!-- Cover of the BART integration for Gladys Assistant: drawn by hand, no logo copied. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b2a4a"/>
+      <stop offset="1" stop-color="#06182b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="534" fill="url(#sky)"/>
+
+  <!-- The five line colors, running across the bottom like a route map. -->
+  <g stroke-width="10" stroke-linecap="round" fill="none">
+    <path d="M-10 430 H260 Q300 430 330 400 L390 340" stroke="#ffd200"/>
+    <path d="M-10 452 H280 Q320 452 350 422 L410 362" stroke="#f7941d"/>
+    <path d="M-10 474 H300 Q340 474 370 444 L430 384" stroke="#ed1c24"/>
+    <path d="M-10 496 H320 Q360 496 390 466 L450 406" stroke="#4db848"/>
+    <path d="M-10 518 H340 Q380 518 410 488 L470 428" stroke="#00a6e9"/>
+  </g>
+
+  <!-- Train front pictogram. -->
+  <g transform="translate(540 90) scale(0.82)">
+    <rect x="0" y="0" width="250" height="300" rx="46" fill="#e9eef3"/>
+    <rect x="24" y="30" width="202" height="118" rx="18" fill="#0b2a4a"/>
+    <rect x="36" y="42" width="84" height="94" rx="10" fill="#00a6e9" opacity="0.85"/>
+    <rect x="130" y="42" width="84" height="94" rx="10" fill="#00a6e9" opacity="0.85"/>
+    <rect x="24" y="170" width="202" height="16" rx="8" fill="#0099d8"/>
+    <circle cx="64" cy="232" r="22" fill="#ffd200"/>
+    <circle cx="186" cy="232" r="22" fill="#ffd200"/>
+    <rect x="95" y="220" width="60" height="24" rx="6" fill="#9aa7b4"/>
+    <path d="M40 300 L10 350 M210 300 L240 350" stroke="#9aa7b4" stroke-width="12" stroke-linecap="round"/>
+    <rect x="-20" y="350" width="290" height="12" rx="6" fill="#9aa7b4"/>
+  </g>
+
+  <!-- Name and tagline. -->
+  <g font-family="DejaVu Sans, Arial, Helvetica, sans-serif" fill="#ffffff">
+    <text x="60" y="210" font-size="132" font-weight="bold" letter-spacing="2">BART</text>
+    <text x="64" y="262" font-size="24" fill="#cfe3f3">San Francisco Bay Area metro</text>
+    <text x="64" y="300" font-size="20" fill="#8fb2cf">Real-time departures · Advisories</text>
+    <text x="64" y="350" font-size="20" fill="#ffd200">for Gladys Assistant</text>
+  </g>
+</svg>

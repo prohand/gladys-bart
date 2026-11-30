@@ -28,4 +28,8 @@ In scope: the code of this repository and the Docker image it publishes.
 
 Out of scope: Gladys Assistant itself (report to
 [GladysAssistant/Gladys](https://github.com/GladysAssistant/Gladys/security)) and
-the third-party services and APIs this integration talks to.
+the BART API (`api.bart.gov`) this integration reads, operated by the San
+Francisco Bay Area Rapid Transit District.
+
+The integration only reads public transit data. Your personal BART API key, if
+you enter one, is stored by Gladys and is never written to the logs.

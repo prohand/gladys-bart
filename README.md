@@ -1,8 +1,10 @@
 # BART
 
-Métro de la baie de San Francisco
+Real-time departures and service advisories of BART, the San Francisco Bay Area metro, in Gladys Assistant: one device per station, scene triggers (train approaching, advisories, elevators), scene actions and a departures dashboard widget.
 
-_Intégration BART pour Gladys Assistant._
+_Départs en temps réel et alertes du métro BART de la baie de San Francisco dans Gladys Assistant._
+
+Data: the public [BART API](https://www.bart.gov/schedules/developers/api) (cloud).
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 
