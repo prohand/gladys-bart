@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
 ### Added
 
 - First version of the BART integration, created from the Gladys JavaScript template.
@@ -30,4 +32,5 @@ the notes of the version's GitHub Release.
 
 - The example devices, weather driver and demo scene and widget entries of the template.
 
-[Unreleased]: https://github.com/prohand/gladys-bart/commits/main
+[Unreleased]: https://github.com/prohand/gladys-bart/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/prohand/gladys-bart/releases/tag/v1.1.0
