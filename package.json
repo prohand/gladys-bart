@@ -2,7 +2,7 @@
   "name": "gladys-bart",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "BART (San Francisco Bay Area Rapid Transit) integration for Gladys Assistant: real-time departures, service advisories, scene triggers and a dashboard widget.",
   "type": "module",
   "main": "index.js",
   "scripts": {

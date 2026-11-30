@@ -1,41 +1,68 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
+// Scene actions (manifest `scene_actions`, SDK v0.14+, Gladys 5.1+).
 //
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
+// Each handler receives the RESOLVED fields and returns the declared outputs
+// (scalars only), readable by the following actions of the scene. Throwing
+// fails THIS action only; a scene action is never a condition: the outputs
+// (`found`...) let the scene author gate the next actions.
 //
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// Never fire a scene event as a consequence of a scene action: a scene bound
+// to that event would loop through the integration. The monitor refreshes
+// below run with `fireEvents: false` for that reason.
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { stationOfDevice } from './devices/index.js';
 
 const logger = createLogger({ name: 'scenes' });
 
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  // Next train leaving a station, optionally towards one destination or in
+  // one direction — e.g. to say it out loud before leaving home.
+  async get_next_train(gladys, { fields, config, monitor }) {
+    logger.info(`Scene action get_next_train <- ${fields.station}`);
+    const abbr = stationOfDevice(gladys, fields.station);
+    if (!abbr) {
+      throw new Error('Choose a BART station device');
+    }
+    const board = await monitor.refreshStation(gladys, config, abbr);
+    const next = board.departures.find(
+      (departure) =>
+        (!fields.destination || departure.abbreviation === fields.destination) &&
+        (!fields.direction || departure.direction === fields.direction),
+    );
+    if (!next) {
+      return {
+        found: false,
+        station_name: board.name,
+        destination_name: '',
+        minutes: -1,
+        platform: '',
+        line: '',
+        delay_minutes: 0,
+      };
+    }
+    return {
+      found: true,
+      station_name: board.name,
+      destination_name: next.destination,
+      minutes: next.minutes,
+      platform: next.platform,
+      line: next.line,
+      delay_minutes: next.delayMinutes,
+    };
+  },
+
+  // Read BART now instead of waiting for the next cycle; the outputs give the
+  // network state to the following actions.
+  async refresh(gladys, { config, monitor, onRefreshed }) {
+    logger.info('Scene action refresh');
+    const { stations, advisories } = await monitor.refresh(gladys, config, { fireEvents: false });
+    onRefreshed?.();
+    return {
+      station_count: stations,
+      advisory_count: advisories,
+      advisories: monitor.advisories.map((advisory) => advisory.description).join(' / '),
+    };
   },
 };
